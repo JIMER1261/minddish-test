@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Nutricional IA — MindDish</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#3ecf74; --green-dark:#27a85a; --green-pale:#e8faf0; --lime:#a8e063;
+  --bg:#f5f7f2; --dark:#1a2014; --mid:#3b4a35; --muted:#6b7a63;
+  --white:#fff; --accent:#ff6b35; --border:#dde8d8;
+  --shadow:0 2px 20px rgba(26,32,20,.08); --shadow-lg:0 12px 50px rgba(26,32,20,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(135deg,#0f1a0d 0%,#1a2e18 45%,#1e3a1a 100%);
+  color:var(--dark);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{content:'';position:fixed;top:-100px;right:-100px;width:480px;height:480px;background:radial-gradient(circle,rgba(62,207,116,.18) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+body::after{content:'';position:fixed;bottom:-120px;left:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(168,224,99,.12) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+
+.app{
+  width:100%;max-width:540px;
+  background:var(--white);
+  border-radius:28px;
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  position:relative;
+  z-index:1;
+}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:linear-gradient(135deg,#1a2014 0%,#2d4a25 100%);
+  padding:20px 28px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo-mark{
+  width:46px;height:46px;border-radius:50%;
+  background:#fff;object-fit:contain;flex-shrink:0;padding:2px;
+  box-shadow:0 4px 14px rgba(62,207,116,.4);
+}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff;letter-spacing:-.5px}
+.logo-text span{color:var(--green)}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase;margin-top:1px}
+
+/* ── PROGRESS ── */
+.progress-wrap{height:5px;background:#eef4e8;position:relative;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--lime));width:0%;transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:0 4px 4px 0}
+
+/* ── SCREENS ── */
+.screen{display:none;padding:36px 32px 38px;animation:fade .45s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--green-pale);color:var(--green-dark);
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:6px 14px;border-radius:100px;margin-bottom:18px;
+}
+h1{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1.12;color:var(--dark);margin-bottom:12px;letter-spacing:-.5px}
+h1 span{color:var(--green-dark)}
+.lead{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:26px}
+
+/* ── WELCOME BENEFITS ── */
+.benefits{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.benefit{display:flex;align-items:center;gap:14px;background:var(--bg);padding:14px 16px;border-radius:14px;border:1px solid var(--border)}
+.benefit-ic{width:38px;height:38px;border-radius:10px;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.benefit-tx strong{display:block;font-family:'Syne',sans-serif;font-size:14px;color:var(--dark);font-weight:700}
+.benefit-tx span{font-size:12px;color:var(--muted)}
+
+/* ── INPUTS ── */
+.field{margin-bottom:18px}
+.field label{display:block;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--mid);margin-bottom:8px}
+.field input{
+  width:100%;padding:15px 18px;border:2px solid var(--border);border-radius:14px;
+  font-family:'DM Sans',sans-serif;font-size:15px;color:var(--dark);transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(62,207,116,.12)}
+
+/* ── QUESTION OPTIONS ── */
+.q-num{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--green-dark);letter-spacing:1px;margin-bottom:8px}
+.q-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--dark);line-height:1.2;margin-bottom:22px}
+.options{display:flex;flex-direction:column;gap:11px}
+.option{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 18px;border:2px solid var(--border);border-radius:15px;
+  cursor:pointer;transition:all .18s;background:#fff;text-align:left;width:100%;font-family:'DM Sans',sans-serif;
+}
+.option:hover{border-color:var(--green);background:var(--green-pale);transform:translateX(3px)}
+.option.selected{border-color:var(--green-dark);background:var(--green-pale)}
+.option-emoji{font-size:22px;flex-shrink:0}
+.option-text{font-size:15px;font-weight:500;color:var(--dark)}
+.option.selected .option-text{font-weight:600;color:var(--green-dark)}
+
+/* ── BUTTONS ── */
+.btn{
+  width:100%;padding:17px;border:none;border-radius:15px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:.3px;
+  cursor:pointer;transition:transform .15s,box-shadow .25s;margin-top:8px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;box-shadow:0 6px 22px rgba(39,168,90,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(39,168,90,.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:none;color:var(--muted);font-size:13px;padding:10px;margin-top:4px}
+.btn-ghost:hover{color:var(--green-dark)}
+
+.legal{font-size:11px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+
+/* ── LOADING ── */
+.loading-screen{text-align:center;padding:64px 32px}
+.scanner{
+  width:120px;height:120px;margin:0 auto 28px;border-radius:24px;
+  background:linear-gradient(135deg,#1a2014,#2d4a25);
+  display:flex;align-items:center;justify-content:center;font-size:54px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.scanner::after{
+  content:'';position:absolute;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--lime),transparent);
+  box-shadow:0 0 14px var(--green);
+  animation:scan 1.4s ease-in-out infinite;
+}
+@keyframes scan{0%{top:8%}50%{top:88%}100%{top:8%}}
+.loading-screen h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--dark);margin-bottom:10px}
+.loading-status{font-size:14px;color:var(--muted);min-height:22px;transition:opacity .3s}
+.dots{display:inline-flex;gap:5px;margin-top:20px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}
+.dots i:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+
+/* ── RESULT ── */
+.result-hero{text-align:center;margin-bottom:24px}
+.result-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green);color:#fff;font-family:'Syne',sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:7px 16px;border-radius:100px;margin-bottom:16px;
+  box-shadow:0 4px 14px rgba(62,207,116,.4);
+}
+.result-hero h1{font-size:26px;margin-bottom:8px}
+.savings-card{
+  background:linear-gradient(135deg,#1a2014 0%,#2d4a25 100%);
+  border-radius:20px;padding:28px;text-align:center;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.savings-card::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(62,207,116,.25),transparent 70%);border-radius:50%}
+.savings-label{font-size:12px;color:rgba(255,255,255,.65);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;position:relative}
+.savings-amount{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;color:var(--lime);line-height:1;position:relative}
+.savings-amount small{font-size:18px;color:rgba(255,255,255,.7);font-weight:600}
+.savings-sub{font-size:13px;color:rgba(255,255,255,.7);margin-top:8px;position:relative}
+
+.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:20px}
+.diag-item{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px}
+.diag-item .ic{font-size:20px;margin-bottom:7px}
+.diag-item strong{display:block;font-family:'Syne',sans-serif;font-size:13px;color:var(--dark);margin-bottom:3px}
+.diag-item span{font-size:12px;color:var(--muted);line-height:1.4}
+
+.plan-preview{background:var(--green-pale);border:1px solid var(--green);border-radius:16px;padding:20px;margin-bottom:22px}
+.plan-preview h3{font-family:'Syne',sans-serif;font-size:14px;color:var(--green-dark);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.meal{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(39,168,90,.25)}
+.meal:last-child{border-bottom:none}
+.meal-emoji{font-size:20px}
+.meal-tx strong{display:block;font-size:13px;color:var(--dark);font-weight:700}
+.meal-tx span{font-size:11px;color:var(--muted)}
+.meal-time{margin-left:auto;font-size:11px;color:var(--green-dark);font-weight:700;background:#fff;padding:3px 9px;border-radius:8px}
+
+.blur-lock{position:relative}
+.blur-lock .locked{filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+.lock-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.lock-pill{background:#fff;border:1.5px solid var(--green);color:var(--green-dark);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;padding:8px 16px;border-radius:100px;box-shadow:var(--shadow)}
+
+footer{text-align:center;padding:18px;font-size:11px;color:var(--muted);background:var(--bg);border-top:1px solid var(--border)}
+footer strong{color:var(--green-dark)}
+
+@media(max-width:480px){
+  .app{border-radius:22px}
+  .screen{padding:28px 22px 32px}
+  h1{font-size:25px}
+  .diag-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <img class="logo-mark" src="data:image/png;base64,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" alt="MindDish">
+    <div>
+      <div class="logo-text">Mind<span>Dish</span></div>
+      <div class="logo-sub">Test Nutricional IA</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+
+  <!-- ════ SCREEN 0 · WELCOME (Lead Magnet + CTA) ════ -->
+  <section class="screen active" id="s0">
+    <span class="eyebrow">🎁 Gratis · 60 segundos</span>
+    <h1>Descubre <span>cuánto ahorras</span> y qué cocinar esta semana</h1>
+    <p class="lead">Responde 5 preguntas rápidas y nuestra IA te dará un diagnóstico personalizado de tus hábitos + un plan de comidas con lo que ya tienes en tu refri.</p>
+
+    <div class="benefits">
+      <div class="benefit">
+        <div class="benefit-ic">💸</div>
+        <div class="benefit-tx"><strong>Cuánto gastas de más</strong><span>Cálculo real de tu gasto en delivery</span></div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-ic">🍳</div>
+        <div class="benefit-tx"><strong>Plan personalizado</strong><span>Menús según tus objetivos y tiempo</span></div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-ic">⚡</div>
+        <div class="benefit-tx"><strong>Resultado en segundos</strong><span>Diagnóstico instantáneo con IA</span></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="next()">Comenzar test gratis →</button>
+    <p class="legal">Sin tarjeta · Sin descargas · 100% gratuito</p>
+  </section>
+
+  <!-- ════ SCREEN 1 · EMAIL CAPTURE (Lead Magnet) ════ -->
+  <section class="screen" id="s1">
+    <span class="eyebrow">📧 Casi listos</span>
+    <h1>¿A dónde te enviamos tu <span>plan personalizado</span>?</h1>
+    <p class="lead">Te mandaremos tu diagnóstico completo y tu primer menú semanal a tu correo. Sin spam, lo prometemos.</p>
+
+    <div class="field">
+      <label>Tu nombre</label>
+      <input type="text" id="nombre" placeholder="Ej: Mateo" oninput="checkEmail()">
+    </div>
+    <div class="field">
+      <label>Tu correo electrónico</label>
+      <input type="email" id="email" placeholder="tucorreo@gmail.com" oninput="checkEmail()">
+    </div>
+
+    <button class="btn btn-primary" id="emailBtn" onclick="next()" disabled>Continuar →</button>
+    <button class="btn btn-ghost" onclick="back()">← Volver</button>
+  </section>
+
+  <!-- ════ SCREEN 2 · Q1 ════ -->
+  <section class="screen" id="s2">
+    <div class="q-num">PREGUNTA 1 DE 5</div>
+    <div class="q-title">¿Cuántas veces a la semana pides delivery?</div>
+    <div class="options" data-q="q1">
+      <button class="option" onclick="pick(this,'q1','0-1')"><span class="option-emoji">🥗</span><span class="option-text">Casi nunca (0–1 veces)</span></button>
+      <button class="option" onclick="pick(this,'q1','2-3')"><span class="option-emoji">🛵</span><span class="option-text">A veces (2–3 veces)</span></button>
+      <button class="option" onclick="pick(this,'q1','4-6')"><span class="option-emoji">📱</span><span class="option-text">Seguido (4–6 veces)</span></button>
+      <button class="option" onclick="pick(this,'q1','7+')"><span class="option-emoji">🔥</span><span class="option-text">Casi todos los días (7+)</span></button>
+    </div>
+    <button class="btn btn-ghost" onclick="back()">← Volver</button>
+  </section>
+
+  <!-- ════ SCREEN 3 · Q2 ════ -->
+  <section class="screen" id="s3">
+    <div class="q-num">PREGUNTA 2 DE 5</div>
+    <div class="q-title">¿Cuál es tu mayor problema al cocinar?</div>
+    <div class="options" data-q="q2">
+      <button class="option" onclick="pick(this,'q2','tiempo')"><span class="option-emoji">⏰</span><span class="option-text">No tengo tiempo</span></button>
+      <button class="option" onclick="pick(this,'q2','ideas')"><span class="option-emoji">🤔</span><span class="option-text">No sé qué cocinar</span></button>
+      <button class="option" onclick="pick(this,'q2','desperdicio')"><span class="option-emoji">🗑️</span><span class="option-text">Se me echa a perder la comida</span></button>
+      <button class="option" onclick="pick(this,'q2','dinero')"><span class="option-emoji">💰</span><span class="option-text">Gasto mucho dinero</span></button>
+    </div>
+    <button class="btn btn-ghost" onclick="back()">← Volver</button>
+  </section>
+
+  <!-- ════ SCREEN 4 · Q3 ════ -->
+  <section class="screen" id="s4">
+    <div class="q-num">PREGUNTA 3 DE 5</div>
+    <div class="q-title">¿Cuál es tu objetivo principal?</div>
+    <div class="options" data-q="q3">
+      <button class="option" onclick="pick(this,'q3','ahorrar')"><span class="option-emoji">🐷</span><span class="option-text">Ahorrar dinero</span></button>
+      <button class="option" onclick="pick(this,'q3','saludable')"><span class="option-emoji">💪</span><span class="option-text">Comer más saludable</span></button>
+      <button class="option" onclick="pick(this,'q3','tiempo')"><span class="option-emoji">⚡</span><span class="option-text">Ahorrar tiempo</span></button>
+      <button class="option" onclick="pick(this,'q3','desperdicio')"><span class="option-emoji">♻️</span><span class="option-text">Desperdiciar menos comida</span></button>
+    </div>
+    <button class="btn btn-ghost" onclick="back()">← Volver</button>
+  </section>
+
+  <!-- ════ SCREEN 5 · Q4 ════ -->
+  <section class="screen" id="s5">
+    <div class="q-num">PREGUNTA 4 DE 5</div>
+    <div class="q-title">¿Cuánto tiempo tienes para cocinar al día?</div>
+    <div class="options" data-q="q4">
+      <button class="option" onclick="pick(this,'q4','-15')"><span class="option-emoji">🏃</span><span class="option-text">Menos de 15 minutos</span></button>
+      <button class="option" onclick="pick(this,'q4','15-30')"><span class="option-emoji">🍳</span><span class="option-text">Entre 15 y 30 minutos</span></button>
+      <button class="option" onclick="pick(this,'q4','30+')"><span class="option-emoji">👨‍🍳</span><span class="option-text">Más de 30 minutos</span></button>
+      <button class="option" onclick="pick(this,'q4','depende')"><span class="option-emoji">🤷</span><span class="option-text">Depende del día</span></button>
+    </div>
+    <button class="btn btn-ghost" onclick="back()">← Volver</button>
+  </section>
+
+  <!-- ════ SCREEN 6 · Q5 ════ -->
+  <section class="screen" id="s6">
+    <div class="q-num">PREGUNTA 5 DE 5</div>
+    <div class="q-title">¿Cuántas personas comen en tu casa?</div>
+    <div class="options" data-q="q5">
+      <button class="option" onclick="pick(this,'q5','1')"><span class="option-emoji">🧍</span><span class="option-text">Solo yo</span></button>
+      <button class="option" onclick="pick(this,'q5','2')"><span class="option-emoji">👫</span><span class="option-text">2 personas</span></button>
+      <button class="option" onclick="pick(this,'q5','3-4')"><span class="option-emoji">👨‍👩‍👧</span><span class="option-text">3 a 4 personas</span></button>
+      <button class="option" onclick="pick(this,'q5','5+')"><span class="option-emoji">👨‍👩‍👧‍👦</span><span class="option-text">5 o más</span></button>
+    </div>
+    <button class="btn btn-ghost" onclick="back()">← Volver</button>
+  </section>
+
+  <!-- ════ SCREEN 7 · LOADING (Análisis IA) ════ -->
+  <section class="screen" id="s7">
+    <div class="loading-screen">
+      <div class="scanner"><img src="data:image/png;base64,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" alt="MindDish" style="width:78px;height:78px;border-radius:14px"></div>
+      <h2>Analizando tus respuestas...</h2>
+      <div class="loading-status" id="loadStatus">Calculando tu gasto mensual</div>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <!-- ════ SCREEN 8 · RESULTADO (Momento WOW) ════ -->
+  <section class="screen" id="s8">
+    <div class="result-hero">
+      <span class="result-badge">✨ Tu diagnóstico está listo</span>
+      <h1 id="resName">¡Listo, Mateo!</h1>
+      <p class="lead" style="margin-bottom:0">Esto es lo que descubrimos sobre tus hábitos alimentarios.</p>
+    </div>
+
+    <div class="savings-card">
+      <div class="savings-label">Podrías ahorrar hasta</div>
+      <div class="savings-amount" id="savings"><small>S/.</small> 600<small>/mes</small></div>
+      <div class="savings-sub">dejando de pedir delivery y cocinando con lo que ya tienes</div>
+    </div>
+
+    <div class="diag-grid">
+      <div class="diag-item">
+        <div class="ic">🎯</div>
+        <strong id="diag1Title">Tu perfil</strong>
+        <span id="diag1Text">Profesional ocupado</span>
+      </div>
+      <div class="diag-item">
+        <div class="ic">⚠️</div>
+        <strong>Tu reto principal</strong>
+        <span id="diag2Text">Falta de tiempo</span>
+      </div>
+      <div class="diag-item">
+        <div class="ic">📊</div>
+        <strong>Nivel de desperdicio</strong>
+        <span id="diag3Text">Medio-alto</span>
+      </div>
+      <div class="diag-item">
+        <div class="ic">✅</div>
+        <strong>Plan recomendado</strong>
+        <span id="diag4Text">Menús express 15 min</span>
+      </div>
+    </div>
+
+    <div class="plan-preview">
+      <h3>🍽️ Tu plan de hoy (vista previa)</h3>
+      <div class="meal">
+        <span class="meal-emoji">🍳</span>
+        <div class="meal-tx"><strong>Desayuno</strong><span>Avena con plátano y maní</span></div>
+        <span class="meal-time">8 min</span>
+      </div>
+      <div class="meal">
+        <span class="meal-emoji">🥘</span>
+        <div class="meal-tx"><strong>Almuerzo</strong><span>Arroz chaufa con huevo y verduras</span></div>
+        <span class="meal-time">15 min</span>
+      </div>
+      <div class="blur-lock">
+        <div class="locked">
+          <div class="meal">
+            <span class="meal-emoji">🥗</span>
+            <div class="meal-tx"><strong>Cena</strong><span>Ensalada templada de pollo</span></div>
+            <span class="meal-time">12 min</span>
+          </div>
+          <div class="meal">
+            <span class="meal-emoji">🛒</span>
+            <div class="meal-tx"><strong>Lista de compras</strong><span>Solo lo que te falta</span></div>
+            <span class="meal-time">PRO</span>
+          </div>
+        </div>
+        <div class="lock-overlay">
+          <div class="lock-pill">🔒 Desbloquea tu semana completa</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="alert('🎉 ¡Aquí continúa el viaje del usuario!\n\nPaso 7: Registro Freemium en la app MindDish\nPaso 8: Email de bienvenida + plan semanal')">Crear mi cuenta gratis y ver mi plan →</button>
+    <button class="btn btn-ghost" onclick="restart()">↺ Hacer el test de nuevo</button>
+  </section>
+
+  <footer>
+    <strong>MindDish</strong> · Tu alimentación inteligente, sin pensar en qué cocinar
+  </footer>
+
+</div>
+
+<script>
+  let current = 0;
+  const totalScreens = 9; // 0..8
+  const answers = {};
+
+  function showScreen(i){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s'+i).classList.add('active');
+    current = i;
+    // progress: welcome=0, results=100
+    const pct = (i/(totalScreens-1))*100;
+    document.getElementById('progress').style.width = pct+'%';
+    document.querySelector('.app').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function next(){
+    if(current === 6){ runAnalysis(); return; }
+    showScreen(current+1);
+  }
+  function back(){ if(current>0) showScreen(current-1); }
+
+  function checkEmail(){
+    const n = document.getElementById('nombre').value.trim();
+    const e = document.getElementById('email').value.trim();
+    const ok = n.length>0 && /\S+@\S+\.\S+/.test(e);
+    document.getElementById('emailBtn').disabled = !ok;
+  }
+
+  function pick(el, q, val){
+    answers[q] = val;
+    const group = el.closest('.options');
+    group.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+    // auto-advance after short delay
+    setTimeout(()=>{ next(); }, 280);
+  }
+
+  // ── LOADING ANIMATION ──
+  function runAnalysis(){
+    showScreen(7);
+    const statuses = [
+      'Calculando tu gasto mensual 💸',
+      'Analizando tus hábitos alimentarios 🍽️',
+      'Generando tu plan personalizado 🧠',
+      'Optimizando con lo que tienes en tu refri ✨'
+    ];
+    let idx = 0;
+    const el = document.getElementById('loadStatus');
+    const iv = setInterval(()=>{
+      idx++;
+      if(idx < statuses.length){
+        el.style.opacity = 0;
+        setTimeout(()=>{ el.textContent = statuses[idx]; el.style.opacity = 1; }, 200);
+      } else {
+        clearInterval(iv);
+        buildResult();
+        showScreen(8);
+      }
+    }, 1100);
+  }
+
+  // ── BUILD PERSONALIZED RESULT ──
+  function buildResult(){
+    const nombre = document.getElementById('nombre').value.trim() || 'crack';
+    document.getElementById('resName').textContent = '¡Listo, '+nombre+'!';
+
+    // Savings based on delivery frequency
+    const savingsMap = {'0-1':180,'2-3':380,'4-6':600,'7+':920};
+    const save = savingsMap[answers.q1] || 400;
+    document.getElementById('savings').innerHTML = '<small>S/.</small> '+save+'<small>/mes</small>';
+
+    // Profile based on household
+    const profileMap = {'1':'Soltero ocupado','2':'En pareja','3-4':'Familia mediana','5+':'Familia grande'};
+    document.getElementById('diag1Text').textContent = profileMap[answers.q5] || 'Profesional ocupado';
+
+    // Challenge based on q2
+    const challengeMap = {
+      'tiempo':'Falta de tiempo','ideas':'No saber qué cocinar',
+      'desperdicio':'Desperdicio de comida','dinero':'Gasto elevado'
+    };
+    document.getElementById('diag2Text').textContent = challengeMap[answers.q2] || 'Organización';
+
+    // Waste level based on delivery freq
+    const wasteMap = {'0-1':'Bajo','2-3':'Medio','4-6':'Medio-alto','7+':'Alto'};
+    document.getElementById('diag3Text').textContent = wasteMap[answers.q1] || 'Medio';
+
+    // Plan based on cooking time
+    const planMap = {
+      '-15':'Menús express 15 min','15-30':'Recetas balanceadas',
+      '30+':'Cocina completa','depende':'Menús flexibles'
+    };
+    document.getElementById('diag4Text').textContent = planMap[answers.q4] || 'Menús personalizados';
+  }
+
+  function restart(){
+    Object.keys(answers).forEach(k=>delete answers[k]);
+    document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+    document.getElementById('nombre').value='';
+    document.getElementById('email').value='';
+    document.getElementById('emailBtn').disabled=true;
+    showScreen(0);
+  }
+</script>
+</body>
+</html>
